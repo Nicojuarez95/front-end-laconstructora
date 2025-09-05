@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+// Ya no es necesaria la importación de useRouter
+import logo from '../image.png'
 
 const Login = () => {
   const [nombre, setNombre] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
+  
+  // router ya no se usa
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -30,14 +32,14 @@ const Login = () => {
       const data = await response.json();
       localStorage.setItem("token", data.token);
 
-      // Agregamos un control para asegurar que 'data.user' no sea undefined
       if (data.user) {
         localStorage.setItem("user", JSON.stringify(data.user));
       } else {
         throw new Error("Respuesta del servidor incompleta: datos de usuario no encontrados.");
       }
 
-      router.push("/dashboard");
+      // Redirección directa en lugar de router.push
+      window.location.href = "/dashboard";
     } catch (err) {
       setError(err.message);
     } finally {
@@ -50,7 +52,7 @@ const Login = () => {
       <div className="w-full max-w-sm p-8 space-y-8 bg-white rounded-3xl shadow-2xl">
         <div className="text-center">
           <img
-            src="/logo.png"
+            src={logo.src}
             alt="Logo"
             width={80}
             height={80}

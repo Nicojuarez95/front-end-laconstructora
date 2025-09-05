@@ -40,8 +40,8 @@ export default function DashboardLayout({
       <aside className="w-64 bg-gray-900 text-white flex flex-col shadow-lg transition-all">
         {/* Logo */}
         <div className="flex items-center justify-center h-20 border-b border-gray-700">
-          <h1 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-500">
-            🏗️ La Constructora
+          <h1 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-500">
+            La Constructora SRL
           </h1>
         </div>
 
