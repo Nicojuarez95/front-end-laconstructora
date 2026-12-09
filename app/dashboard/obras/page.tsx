@@ -16,6 +16,7 @@ export default function Obras() {
       subtitle="Obras para la parte contable (ingresos, gastos y balances)."
       endpoint="/api/obras"
       singular="obra"
+      femenino
       searchKeys={["nombre", "ubicacion", "cuit"]}
       onChange={bal.reload}
       defaults={() => ({ estado: "En progreso", fecha_inicio: hoy() })}

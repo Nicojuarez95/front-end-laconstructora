@@ -34,8 +34,8 @@ export default function Login() {
     <div className="flex min-h-screen items-center justify-center bg-slate-900 p-4">
       <div className="w-full max-w-sm rounded-3xl bg-white p-8 shadow-2xl">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-5 w-fit rounded-xl bg-slate-900 px-3 py-2">
-            <img src="/logo.png" alt="La Constructora" className="h-10" />
+          <div className="mx-auto mb-5 w-fit rounded-xl bg-slate-900 px-4 py-3">
+            <img src="/logo-transparente.png" alt="La Constructora" className="h-8" />
           </div>
           <h1 className="text-2xl font-bold text-slate-900">Iniciar sesión</h1>
           <p className="mt-1 text-sm text-slate-500">Ingresá con tu usuario</p>

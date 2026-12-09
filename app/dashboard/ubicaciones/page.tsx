@@ -64,6 +64,7 @@ export default function Ubicaciones() {
           endpoint="/api/ubicaciones"
           query="?tipo=obra"
           singular="obra"
+          femenino
           searchKeys={["nombre", "direccion", "encargado_nombre"]}
           defaults={() => ({ tipo: "obra", estado: "activa" })}
           toPayload={(v) => ({ ...v, tipo: "obra" })}

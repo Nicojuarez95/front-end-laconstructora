@@ -62,7 +62,7 @@ export default function PortalObra({ params }: { params: Promise<{ token: string
     <div className="min-h-screen bg-slate-100 pb-24">
       <header className="bg-slate-900 px-4 pb-5 pt-4 text-white no-print">
         <div className="mx-auto flex max-w-3xl items-center justify-between">
-          <img src="/logo.png" alt="La Constructora" className="h-7" />
+          <img src="/logo-transparente.png" alt="La Constructora" className="h-7" />
           <button onClick={cargar} className="rounded-lg p-2 text-slate-300 hover:bg-slate-800" aria-label="Actualizar">
             <RefreshCw className="h-5 w-5" />
           </button>

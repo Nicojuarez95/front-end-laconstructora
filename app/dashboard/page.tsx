@@ -132,7 +132,7 @@ function ResumenDeposito() {
             <Table head={["Nº", "Origen → Destino", "Estado"]}>
               {data.ultimos_remitos.map((r: any) => (
                 <tr key={r.id}>
-                  <Td className="font-mono text-xs">{r.numero}</Td>
+                  <Td className="whitespace-nowrap font-mono text-xs">{r.numero}</Td>
                   <Td>{r.origen_nombre} → {r.destino_nombre}</Td>
                   <Td><EstadoRemito estado={r.estado} /></Td>
                 </tr>

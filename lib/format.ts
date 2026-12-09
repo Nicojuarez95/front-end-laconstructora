@@ -1,5 +1,6 @@
+// Espacio no separable: el "$" nunca queda solo en una línea en tablas angostas
 export const money = (n: any) =>
-  "$ " +
+  "$\u00A0" +
   (Number(n) || 0).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export const num = (n: any) => (Number(n) || 0).toLocaleString("es-AR", { maximumFractionDigits: 3 });
@@ -29,3 +30,5 @@ export const ESTADO_REMITO: Record<string, { label: string; color: string }> = {
 };
 
 export const TIPO_UBIC: Record<string, string> = { deposito: "Depósito", obra: "Obra", proveedor: "Proveedor" };
+
+export const TIPO_UBIC_PLURAL: Record<string, string> = { deposito: "Depósitos", obra: "Obras", proveedor: "Stock en proveedores" };

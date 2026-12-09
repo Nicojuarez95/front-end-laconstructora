@@ -31,6 +31,7 @@ type Props = {
   endpoint: string; // ej: /api/obras
   query?: string; // ej: ?estado=x
   singular: string; // "obra"
+  femenino?: boolean; // "Nueva obra" en vez de "Nuevo ..."
   columns: ColumnDef[];
   fields: FieldDef[];
   defaults?: () => any;
@@ -46,6 +47,14 @@ type Props = {
 };
 
 export default function CrudPage(p: Props) {
+  const f = !!p.femenino;
+  const txt = {
+    nuevo: `${f ? "Nueva" : "Nuevo"} ${p.singular}`,
+    creado: `${cap(p.singular)} ${f ? "creada" : "creado"}.`,
+    actualizado: `${cap(p.singular)} ${f ? "actualizada" : "actualizado"}.`,
+    eliminado: `${cap(p.singular)} ${f ? "eliminada" : "eliminado"}.`,
+    confirmar: `¿Eliminar ${f ? "esta" : "este"} ${p.singular}? Esta acción no se puede deshacer.`,
+  };
   const { data, loading, error, reload } = useApi<any[]>(p.endpoint + (p.query || ""));
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<any | null>(null);
@@ -84,7 +93,7 @@ export default function CrudPage(p: Props) {
       const payload = p.toPayload ? p.toPayload(body, editing) : body;
       if (editing) await api(`${p.endpoint}/${editing.id}`, { method: "PUT", body: payload });
       else await api(p.endpoint, { method: "POST", body: payload });
-      toast(editing ? `${cap(p.singular)} actualizado/a.` : `${cap(p.singular)} creado/a.`);
+      toast(editing ? txt.actualizado : txt.creado);
       setOpen(false);
       reload();
       p.onChange?.();
@@ -96,10 +105,10 @@ export default function CrudPage(p: Props) {
   };
 
   const remove = async (row: any) => {
-    if (!confirm(`¿Eliminar este/a ${p.singular}? Esta acción no se puede deshacer.`)) return;
+    if (!confirm(txt.confirmar)) return;
     try {
       await api(`${p.endpoint}/${row.id}`, { method: "DELETE" });
-      toast(`${cap(p.singular)} eliminado/a.`);
+      toast(txt.eliminado);
       reload();
       p.onChange?.();
     } catch (err: any) {
@@ -117,7 +126,7 @@ export default function CrudPage(p: Props) {
           subtitle={p.subtitle}
           actions={
             <Button onClick={openNew}>
-              <Plus className="h-4 w-4" /> Nuevo/a {p.singular}
+              <Plus className="h-4 w-4" /> {txt.nuevo}
             </Button>
           }
         />
@@ -135,7 +144,7 @@ export default function CrudPage(p: Props) {
           <span className="text-xs text-slate-400">{rows.length} registro(s)</span>
           {p.hideHeader && (
             <Button className="ml-auto" size="sm" onClick={openNew}>
-              <Plus className="h-4 w-4" /> Nuevo/a {p.singular}
+              <Plus className="h-4 w-4" /> {txt.nuevo}
             </Button>
           )}
         </div>
@@ -175,7 +184,7 @@ export default function CrudPage(p: Props) {
         )}
       </Card>
 
-      <Modal open={open} onClose={() => setOpen(false)} title={editing ? `Editar ${p.singular}` : `Nuevo/a ${p.singular}`}>
+      <Modal open={open} onClose={() => setOpen(false)} title={editing ? `Editar ${p.singular}` : txt.nuevo}>
         <form onSubmit={save} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {p.fields
             .filter((f) => !f.show || f.show(values, editing))

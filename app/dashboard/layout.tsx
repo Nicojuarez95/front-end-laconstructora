@@ -79,7 +79,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const sidebar = (
     <aside className="flex h-full w-64 flex-col bg-slate-900 text-white">
       <div className="flex h-16 items-center justify-between border-b border-slate-800 px-4">
-        <img src="/logo.png" alt="La Constructora" className="h-8" />
+        <img src="/logo-transparente.png" alt="La Constructora" className="h-8" />
         <button className="rounded p-1 text-slate-400 lg:hidden" onClick={() => setOpen(false)} aria-label="Cerrar menú">
           <X className="h-5 w-5" />
         </button>

@@ -5,7 +5,7 @@ import { SlidersHorizontal } from "lucide-react";
 import { Badge, Button, Card, Empty, ErrorBox, Field, Input, Modal, PageHeader, Select, Spinner, Table, Tabs, Td, toast } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
-import { TIPO_UBIC, fechaHora, num } from "@/lib/format";
+import { TIPO_UBIC, TIPO_UBIC_PLURAL, fechaHora, num } from "@/lib/format";
 
 const TIPO_MOV: Record<string, { label: string; color: string }> = {
   compra: { label: "Compra", color: "blue" },
@@ -30,7 +30,7 @@ export default function Stock() {
   const stock = useApi<any[]>(tab === "stock" ? `/api/stock?${params}` : null);
   const movs = useApi<any[]>(tab === "movimientos" ? `/api/stock/movimientos?${params}` : null);
 
-  const ubicOpts = ubicaciones.data.map((u) => ({ value: u.id, label: u.nombre, group: TIPO_UBIC[u.tipo] + "s" }));
+  const ubicOpts = ubicaciones.data.map((u) => ({ value: u.id, label: u.nombre, group: TIPO_UBIC_PLURAL[u.tipo] }));
   const matOpts = materiales.data.map((m) => ({ value: m.id, label: `${m.nombre} (${m.unidad})` }));
 
   const filas = useMemo(() => {
@@ -87,7 +87,7 @@ export default function Stock() {
                 <Td className="whitespace-nowrap">{fechaHora(m.fecha)}</Td>
                 <Td className="font-medium">{m.material_nombre}</Td>
                 <Td>{m.ubicacion_nombre}</Td>
-                <Td><Badge color={TIPO_MOV[m.tipo]?.color}>{TIPO_MOV[m.tipo]?.label}</Badge>{m.remito_id && <span className="ml-1 font-mono text-xs text-slate-400">R-{String(m.remito_id).padStart(6, "0")}</span>}</Td>
+                <Td><Badge color={TIPO_MOV[m.tipo]?.color}>{TIPO_MOV[m.tipo]?.label}</Badge>{m.remito_id && <span className="ml-1 whitespace-nowrap font-mono text-xs text-slate-400">R-{String(m.remito_id).padStart(6, "0")}</span>}</Td>
                 <Td className={`whitespace-nowrap font-semibold ${m.cantidad < 0 ? "text-red-600" : "text-emerald-600"}`}>{m.cantidad > 0 ? "+" : ""}{num(m.cantidad)} {m.unidad}</Td>
                 <Td className="text-xs text-slate-500">{[m.usuario, m.nota].filter(Boolean).join(" · ")}</Td>
               </tr>

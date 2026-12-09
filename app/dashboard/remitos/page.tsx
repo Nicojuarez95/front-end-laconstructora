@@ -8,7 +8,7 @@ import { EstadoRemito, ItemLine, ItemsEditor, PrintButton, RecibirForm, RemitoVi
 import { api } from "@/lib/api";
 import { getUser } from "@/lib/auth";
 import { useApi } from "@/lib/hooks";
-import { ESTADO_REMITO, TIPO_UBIC, fechaHora } from "@/lib/format";
+import { ESTADO_REMITO, TIPO_UBIC, TIPO_UBIC_PLURAL, fechaHora } from "@/lib/format";
 
 export default function RemitosPage() {
   return (
@@ -55,7 +55,7 @@ function Remitos() {
             <Select value={estado} onChange={(e) => setEstado(e.target.value)} options={Object.entries(ESTADO_REMITO).map(([k, v]) => ({ value: k, label: v.label }))} placeholder="Todos" />
           </Field>
           <Field label="Ubicación (origen o destino)">
-            <Select value={ubic} onChange={(e) => setUbic(e.target.value)} options={ubicaciones.data.map((u) => ({ value: u.id, label: u.nombre, group: TIPO_UBIC[u.tipo] + "s" }))} placeholder="Todas" />
+            <Select value={ubic} onChange={(e) => setUbic(e.target.value)} options={ubicaciones.data.map((u) => ({ value: u.id, label: u.nombre, group: TIPO_UBIC_PLURAL[u.tipo] }))} placeholder="Todas" />
           </Field>
         </Card>
       )}
@@ -67,7 +67,7 @@ function Remitos() {
           <Table head={["Nº", "Enviado", "Origen", "Destino", "Ítems", "Emitió", "Estado", ""]}>
             {data.map((r) => (
               <tr key={r.id} className="cursor-pointer hover:bg-slate-50" onClick={() => setVer(r.id)}>
-                <Td className="font-mono text-xs">{r.numero}</Td>
+                <Td className="whitespace-nowrap font-mono text-xs">{r.numero}</Td>
                 <Td className="whitespace-nowrap">{fechaHora(r.fecha_envio)}</Td>
                 <Td>{r.origen_nombre} <span className="text-xs text-slate-400">({TIPO_UBIC[r.origen_tipo]})</span></Td>
                 <Td>{r.destino_nombre} <span className="text-xs text-slate-400">({TIPO_UBIC[r.destino_tipo]})</span></Td>
@@ -97,17 +97,25 @@ function NuevoRemito({ ubicaciones, onClose, onDone }: { ubicaciones: any[]; onC
   const [v, setV] = useState({ origen_id: "", destino_id: "", transportista: "", observaciones: "" });
   const [items, setItems] = useState<ItemLine[]>([{ material_id: "", cantidad: "" }]);
   const [stock, setStock] = useState<any[]>([]);
+  const [cargandoStock, setCargandoStock] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     setStock([]);
     setItems([{ material_id: "", cantidad: "" }]);
-    if (v.origen_id) api(`/api/ubicaciones/${v.origen_id}`).then((u) => setStock(u.stock)).catch((e) => toast(e.message, "error"));
+    if (!v.origen_id) return;
+    let vigente = true; // si cambian el origen antes de que responda, se ignora la respuesta vieja
+    setCargandoStock(true);
+    api(`/api/ubicaciones/${v.origen_id}`)
+      .then((u) => vigente && setStock(u.stock))
+      .catch((e) => vigente && toast(e.message, "error"))
+      .finally(() => vigente && setCargandoStock(false));
+    return () => { vigente = false; };
   }, [v.origen_id]);
 
   const activas = ubicaciones.filter((u) => u.estado === "activa");
-  const origenes = activas.map((u) => ({ value: u.id, label: u.nombre, group: TIPO_UBIC[u.tipo] + "s" }));
-  const destinos = activas.filter((u) => u.tipo !== "proveedor" && String(u.id) !== v.origen_id).map((u) => ({ value: u.id, label: u.nombre, group: TIPO_UBIC[u.tipo] + "s" }));
+  const origenes = activas.map((u) => ({ value: u.id, label: u.nombre, group: TIPO_UBIC_PLURAL[u.tipo] }));
+  const destinos = activas.filter((u) => u.tipo !== "proveedor" && String(u.id) !== v.origen_id).map((u) => ({ value: u.id, label: u.nombre, group: TIPO_UBIC_PLURAL[u.tipo] }));
   const mats = useMemo(() => stock.map((s) => ({ id: s.material_id, nombre: s.nombre, unidad: s.unidad, disponible: s.cantidad })), [stock]);
 
   const submit = async (e: React.FormEvent) => {
@@ -140,6 +148,8 @@ function NuevoRemito({ ubicaciones, onClose, onDone }: { ubicaciones: any[]; onC
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Materiales y herramientas</p>
           {!v.origen_id ? (
             <p className="text-sm text-slate-400">Elegí el origen para ver qué hay disponible.</p>
+          ) : cargandoStock ? (
+            <p className="text-sm text-slate-400">Cargando lo disponible en el origen...</p>
           ) : stock.length === 0 ? (
             <p className="text-sm text-amber-700">El origen no tiene stock.</p>
           ) : (
